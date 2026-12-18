@@ -5,6 +5,7 @@ import express from 'express';
 import { createDataStore } from './data.js';
 import { buildVerificationEmail } from './email-templates.js';
 import { CONTACT_EMAIL, createMailer } from './mailer.js';
+import { emptyRatingSummary, parseRatingPayload } from './ratings.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SESSION_COOKIE = 'famiara_session';
@@ -131,6 +132,11 @@ export function createApp(options = {}) {
       max: 240,
       message: 'That was a lot of clicking. Please try again in a few minutes.',
     }),
+    ratings: createRateLimiter({
+      windowMs: 10 * 60 * 1000,
+      max: 80,
+      message: 'That was a lot of rating changes. Please try again in a few minutes.',
+    }),
     ...options.rateLimits,
   };
 
@@ -222,7 +228,7 @@ export function createApp(options = {}) {
     const member = await getMember(req);
     if (!member) {
       return res.status(401).json({
-        error: 'Confirm your waitlist email first to suggest and vote on ideas.',
+        error: 'Confirm your waitlist email first to suggest ideas, vote and rate the preview.',
       });
     }
     req.member = member;
@@ -231,15 +237,23 @@ export function createApp(options = {}) {
 
   app.get('/api/bootstrap', async (req, res) => {
     const member = await getMember(req);
-    const [stats, suggestions] = await Promise.all([
+    const memberId = member?.id ?? -1;
+    const [stats, suggestions, ratingSummary, memberRating] = await Promise.all([
       db.getStats(),
-      db.listSuggestions(member?.id ?? -1),
+      db.listSuggestions(memberId),
+      db.getRatingSummary(),
+      member ? db.getMemberRating(member.id) : Promise.resolve(null),
     ]);
     res.set('Cache-Control', 'no-store');
     res.json({
       user: publicUser(member),
       stats,
       suggestions,
+      ratings: {
+        available: Boolean(ratingSummary),
+        summary: ratingSummary ?? emptyRatingSummary(),
+        mine: memberRating ?? null,
+      },
       emailDeliveryConfigured: Boolean(mailer.enabled),
       devLinksEnabled: Boolean(exposeDevLinks && !mailer.enabled),
     });
@@ -410,6 +424,30 @@ export function createApp(options = {}) {
       return res.json({ suggestion, stats: await db.getStats() });
     }
   );
+
+  app.post('/api/ratings', requireSameOrigin, requireMember, limits.ratings, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const parsed = parseRatingPayload(req.body);
+    if (parsed.error) {
+      return res.status(400).json({ error: parsed.error });
+    }
+
+    try {
+      const saved = await db.saveRating({
+        memberId: req.member.id,
+        ...parsed.value,
+        now: new Date().toISOString(),
+      });
+      return res.json({ rating: saved.rating, summary: saved.summary });
+    } catch (error) {
+      if (error?.code === 'RATINGS_UNAVAILABLE') {
+        return res.status(503).json({
+          error: 'The preview meter is still warming up. Please try again in a moment.',
+        });
+      }
+      throw error;
+    }
+  });
 
   app.get('/unsubscribe', async (req, res) => {
     res.set('Cache-Control', 'no-store');

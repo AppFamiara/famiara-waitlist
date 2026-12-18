@@ -421,6 +421,99 @@ test('builds the launch audience from confirmed members and honors unsubscribe',
   assert.equal(badToken.response.headers.get('location'), '/?unsubscribed=0');
 });
 
+test('stores one live preview rating per confirmed member', async () => {
+  const before = await request('/api/bootstrap');
+  assert.equal(before.data.ratings.available, true);
+  assert.equal(before.data.ratings.summary.count, 0);
+  assert.equal(before.data.ratings.mine, null);
+
+  const unauth = await request('/api/ratings', {
+    method: 'POST',
+    body: { idea: 5, experience: 4, expectation: 4, excitement: 5 },
+  });
+  assert.equal(unauth.response.status, 401);
+
+  const frank = await joinAndConfirm('frank@example.com');
+
+  const invalidPayloads = [
+    {},
+    { idea: 5, experience: 4, expectation: 4 },
+    { idea: 0, experience: 4, expectation: 4, excitement: 5 },
+    { idea: 6, experience: 4, expectation: 4, excitement: 5 },
+    { idea: 3.5, experience: 4, expectation: 4, excitement: 5 },
+    { idea: true, experience: 4, expectation: 4, excitement: 5 },
+    { idea: 'five', experience: 4, expectation: 4, excitement: 5 },
+  ];
+  for (const body of invalidPayloads) {
+    const { response, data } = await request('/api/ratings', {
+      method: 'POST',
+      body,
+      cookie: frank.cookie,
+    });
+    assert.equal(response.status, 400, `expected 400 for ${JSON.stringify(body)}`);
+    assert.ok(data.error);
+  }
+
+  const saved = await request('/api/ratings', {
+    method: 'POST',
+    cookie: frank.cookie,
+    body: { idea: 5, experience: 4, expectation: 4, excitement: 5 },
+  });
+  assert.equal(saved.response.status, 200);
+  assert.equal(saved.data.rating.idea, 5);
+  assert.equal(saved.data.rating.experience, 4);
+  assert.equal(saved.data.rating.expectation, 4);
+  assert.equal(saved.data.rating.excitement, 5);
+  assert.equal(saved.data.summary.count, 1);
+  assert.deepEqual(saved.data.summary.averages, {
+    idea: 5,
+    experience: 4,
+    expectation: 4,
+    excitement: 5,
+  });
+  assert.equal(saved.data.summary.overall, 4.5);
+
+  const anonymous = await request('/api/bootstrap');
+  assert.equal(anonymous.data.ratings.summary.count, 1);
+  assert.equal(anonymous.data.ratings.mine, null);
+  const frankBoot = await request('/api/bootstrap', { cookie: frank.cookie });
+  assert.equal(frankBoot.data.ratings.mine.idea, 5);
+
+  const updated = await request('/api/ratings', {
+    method: 'POST',
+    cookie: frank.cookie,
+    body: { idea: 3, experience: 3, expectation: 3, excitement: 3 },
+  });
+  assert.equal(updated.response.status, 200);
+  assert.equal(updated.data.summary.count, 1, 'saving again updates the existing rating');
+  assert.equal(updated.data.summary.overall, 3);
+  assert.equal(updated.data.rating.idea, 3);
+
+  const grace = await joinAndConfirm('grace@example.com');
+  const second = await request('/api/ratings', {
+    method: 'POST',
+    cookie: grace.cookie,
+    body: { idea: 5, experience: 5, expectation: 5, excitement: 5 },
+  });
+  assert.equal(second.response.status, 200);
+  assert.equal(second.data.summary.count, 2);
+  assert.deepEqual(second.data.summary.averages, {
+    idea: 4,
+    experience: 4,
+    expectation: 4,
+    excitement: 4,
+  });
+  assert.equal(second.data.summary.overall, 4);
+
+  const blocked = await request('/api/ratings', {
+    method: 'POST',
+    origin: 'https://evil.example',
+    body: { idea: 1, experience: 1, expectation: 1, excitement: 1 },
+    cookie: grace.cookie,
+  });
+  assert.equal(blocked.response.status, 403);
+});
+
 test('email templates carry the right links and escape HTML', () => {
   const verify = buildVerificationEmail({
     verifyUrl: 'https://famiara.example/verify?token=abc&next=1',

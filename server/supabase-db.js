@@ -1,6 +1,14 @@
 import { createClient } from '@supabase/supabase-js';
+import { emptyRatingSummary, formatRating, summarizeRatings } from './ratings.js';
 
 const SUGGESTION_COLUMNS = 'id,title,details,author_name,is_team,created_at,votes';
+
+function isMissingPreviewRatings(error) {
+  if (!error) return false;
+  if (error.code === '42P01' || error.code === 'PGRST205') return true;
+  const message = String(error.message || '');
+  return /preview_ratings/i.test(message) && /(does not exist|not find|could not find|schema cache)/i.test(message);
+}
 
 function dbError(context, error) {
   const detail = error?.message || 'unknown error';
@@ -103,6 +111,61 @@ export function createSupabaseRepository({ url, secretKey, client } = {}) {
     }
 
     return rows.map((row) => formatSuggestion(row, votedIds.has(Number(row.id))));
+  }
+
+  async function getRatingSummary() {
+    const result = await supabase
+      .from('preview_ratings')
+      .select('idea,experience,expectation,excitement');
+    if (result.error) {
+      if (isMissingPreviewRatings(result.error)) return null;
+      throw dbError('load ratings', result.error);
+    }
+    return summarizeRatings(result.data ?? []);
+  }
+
+  async function getMemberRating(memberId) {
+    if (!(Number(memberId) > 0)) return null;
+    const result = await supabase
+      .from('preview_ratings')
+      .select('idea,experience,expectation,excitement,updated_at')
+      .eq('member_id', memberId)
+      .maybeSingle();
+    if (result.error) {
+      if (isMissingPreviewRatings(result.error)) return null;
+      throw dbError('load rating', result.error);
+    }
+    return formatRating(result.data);
+  }
+
+  async function saveRating({ memberId, idea, experience, expectation, excitement, now }) {
+    const result = await supabase
+      .from('preview_ratings')
+      .upsert(
+        {
+          member_id: memberId,
+          idea,
+          experience,
+          expectation,
+          excitement,
+          updated_at: now,
+        },
+        { onConflict: 'member_id' }
+      )
+      .select('idea,experience,expectation,excitement,updated_at')
+      .single();
+    if (result.error) {
+      if (isMissingPreviewRatings(result.error)) {
+        const error = new Error('Preview ratings are not available yet.');
+        error.code = 'RATINGS_UNAVAILABLE';
+        throw error;
+      }
+      throw dbError('save rating', result.error);
+    }
+    return {
+      rating: formatRating(result.data),
+      summary: (await getRatingSummary()) ?? emptyRatingSummary(),
+    };
   }
 
   return {
@@ -302,5 +365,11 @@ export function createSupabaseRepository({ url, secretKey, client } = {}) {
       );
       return rows.length > 0;
     },
+
+    getRatingSummary,
+
+    getMemberRating,
+
+    saveRating,
   };
 }

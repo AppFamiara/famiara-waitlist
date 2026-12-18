@@ -62,6 +62,17 @@ create table if not exists public.suggestion_votes (
 create index if not exists suggestion_votes_suggestion_idx
   on public.suggestion_votes (suggestion_id);
 
+-- One preview rating set per confirmed member (scores from 1 to 5).
+create table if not exists public.preview_ratings (
+  member_id bigint primary key references public.members(id) on delete cascade,
+  idea smallint not null check (idea between 1 and 5),
+  experience smallint not null check (experience between 1 and 5),
+  expectation smallint not null check (expectation between 1 and 5),
+  excitement smallint not null check (excitement between 1 and 5),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 -- Ranked ideas: most votes first, oldest idea wins ties.
 create or replace view public.suggestion_ranking
 with (security_invoker = true) as
@@ -185,14 +196,15 @@ alter table public.verification_tokens enable row level security;
 alter table public.sessions enable row level security;
 alter table public.suggestions enable row level security;
 alter table public.suggestion_votes enable row level security;
+alter table public.preview_ratings enable row level security;
 
 revoke all on public.members, public.verification_tokens, public.sessions,
-  public.suggestions, public.suggestion_votes, public.suggestion_ranking
+  public.suggestions, public.suggestion_votes, public.preview_ratings, public.suggestion_ranking
   from anon, authenticated;
 
 grant select, insert, update, delete on
   public.members, public.verification_tokens, public.sessions,
-  public.suggestions, public.suggestion_votes
+  public.suggestions, public.suggestion_votes, public.preview_ratings
   to service_role;
 grant select on public.suggestion_ranking to service_role;
 grant usage, select on all sequences in schema public to service_role;

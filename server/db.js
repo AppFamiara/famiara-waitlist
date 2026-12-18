@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { formatRating, summarizeRatings } from './ratings.js';
 
 const SEED_IDEAS = [
   {
@@ -74,6 +75,16 @@ const SCHEMA = `
     member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
     created_at TEXT NOT NULL,
     PRIMARY KEY (suggestion_id, member_id)
+  );
+
+  CREATE TABLE IF NOT EXISTS preview_ratings (
+    member_id INTEGER PRIMARY KEY REFERENCES members(id) ON DELETE CASCADE,
+    idea INTEGER NOT NULL CHECK (idea BETWEEN 1 AND 5),
+    experience INTEGER NOT NULL CHECK (experience BETWEEN 1 AND 5),
+    expectation INTEGER NOT NULL CHECK (expectation BETWEEN 1 AND 5),
+    excitement INTEGER NOT NULL CHECK (excitement BETWEEN 1 AND 5),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
   );
 
   CREATE INDEX IF NOT EXISTS idx_verification_tokens_member ON verification_tokens(member_id);
@@ -184,6 +195,18 @@ export function createDatabase(filename, { seed = true } = {}) {
        WHERE unsubscribe_token = ?`
     ),
     unsubscribeTokenExists: db.prepare('SELECT 1 AS found FROM members WHERE unsubscribe_token = ?'),
+    findRating: db.prepare('SELECT * FROM preview_ratings WHERE member_id = ?'),
+    allRatings: db.prepare('SELECT idea, experience, expectation, excitement FROM preview_ratings'),
+    upsertRating: db.prepare(
+      `INSERT INTO preview_ratings (member_id, idea, experience, expectation, excitement, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(member_id) DO UPDATE SET
+         idea = excluded.idea,
+         experience = excluded.experience,
+         expectation = excluded.expectation,
+         excitement = excluded.excitement,
+         updated_at = excluded.updated_at`
+    ),
   };
 
   if (seed) {
@@ -254,6 +277,15 @@ export function createDatabase(filename, { seed = true } = {}) {
       )
       .get(memberId, id);
     return row ? mapSuggestion(row) : null;
+  }
+
+  function getRatingSummary() {
+    return summarizeRatings(stmts.allRatings.all());
+  }
+
+  function getMemberRating(memberId) {
+    if (!(Number(memberId) > 0)) return null;
+    return formatRating(stmts.findRating.get(memberId));
   }
 
   return {
@@ -370,6 +402,15 @@ export function createDatabase(filename, { seed = true } = {}) {
 
     unsubscribeTokenExists(token) {
       return Boolean(stmts.unsubscribeTokenExists.get(token));
+    },
+
+    getRatingSummary,
+
+    getMemberRating,
+
+    saveRating({ memberId, idea, experience, expectation, excitement, now }) {
+      stmts.upsertRating.run(memberId, idea, experience, expectation, excitement, now, now);
+      return { rating: getMemberRating(memberId), summary: getRatingSummary() };
     },
   };
 }

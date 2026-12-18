@@ -44,6 +44,8 @@
           <a href="#problem">The problem</a>
           <a href="#how">How it helps</a>
           <a href="#community">Community ideas</a>
+          <a href="#preview">Preview meter</a>
+          <a href="#pricing">Pricing</a>
         </nav>
 
         <div class="header-actions">
@@ -506,6 +508,221 @@
         </div>
       </section>
 
+      <section class="section preview-meter" id="preview" aria-labelledby="preview-title">
+        <div class="container">
+          <div class="preview-head reveal">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Preview meter</p>
+              <h2 class="section-title" id="preview-title">How does Famiara make you <em>feel?</em></h2>
+              <p class="section-intro">
+                Rate the idea, the experience, your expectation and your excitement. Every score feeds the live meter, so you can see how the community feels at a glance.
+              </p>
+            </div>
+            <span class="live-pill preview-pill"><span class="live-dot" aria-hidden="true"></span>Live community scores</span>
+          </div>
+
+          <div class="preview-grid">
+            <div class="meter-card reveal">
+              <div class="meter-top">
+                <div>
+                  <span class="meter-overall-label">Community score</span>
+                  <div class="meter-overall">
+                    <strong id="meter-overall">—</strong>
+                    <span>/ 5</span>
+                  </div>
+                  <span class="meter-count" id="meter-count">0 ratings</span>
+                </div>
+                <div class="meter-orbit" aria-hidden="true"></div>
+              </div>
+
+              <div class="meter-rows">
+                <div class="meter-row" data-dimension="idea">
+                  <div class="meter-row-head">
+                    <span class="meter-label">The idea</span>
+                    <span class="meter-score" data-score="idea">—</span>
+                  </div>
+                  <div class="meter-track" aria-hidden="true"><span class="meter-fill" data-fill="idea"></span></div>
+                </div>
+                <div class="meter-row" data-dimension="experience">
+                  <div class="meter-row-head">
+                    <span class="meter-label">The experience</span>
+                    <span class="meter-score" data-score="experience">—</span>
+                  </div>
+                  <div class="meter-track" aria-hidden="true"><span class="meter-fill" data-fill="experience"></span></div>
+                </div>
+                <div class="meter-row" data-dimension="expectation">
+                  <div class="meter-row-head">
+                    <span class="meter-label">The expectation</span>
+                    <span class="meter-score" data-score="expectation">—</span>
+                  </div>
+                  <div class="meter-track" aria-hidden="true"><span class="meter-fill" data-fill="expectation"></span></div>
+                </div>
+                <div class="meter-row" data-dimension="excitement">
+                  <div class="meter-row-head">
+                    <span class="meter-label">The excitement</span>
+                    <span class="meter-score" data-score="excitement">—</span>
+                  </div>
+                  <div class="meter-track" aria-hidden="true"><span class="meter-fill" data-fill="excitement"></span></div>
+                </div>
+              </div>
+
+              <p class="meter-note" id="meter-note">No ratings yet — be the first to score the preview.</p>
+            </div>
+
+            <div class="rate-card reveal">
+              <h3 class="rate-title">Rate the preview</h3>
+              <p class="rate-sub">Four quick scores, from 1 (not yet) to 5 (absolutely).</p>
+              <form id="rating-form" novalidate>
+                <div class="rate-row">
+                  <div class="rate-row-head">
+                    <div class="rate-label" id="rate-idea-label">
+                      <strong>The idea</strong>
+                      <span>Would this actually lighten family life?</span>
+                    </div>
+                    <span class="rate-value" data-rate-value="idea">Not rated</span>
+                  </div>
+                  <div class="rate-stars" role="radiogroup" aria-labelledby="rate-idea-label" data-stars="idea"></div>
+                </div>
+                <div class="rate-row">
+                  <div class="rate-row-head">
+                    <div class="rate-label" id="rate-experience-label">
+                      <strong>The experience</strong>
+                      <span>How does this page feel so far?</span>
+                    </div>
+                    <span class="rate-value" data-rate-value="experience">Not rated</span>
+                  </div>
+                  <div class="rate-stars" role="radiogroup" aria-labelledby="rate-experience-label" data-stars="experience"></div>
+                </div>
+                <div class="rate-row">
+                  <div class="rate-row-head">
+                    <div class="rate-label" id="rate-expectation-label">
+                      <strong>The expectation</strong>
+                      <span>How much do you expect Famiara to help?</span>
+                    </div>
+                    <span class="rate-value" data-rate-value="expectation">Not rated</span>
+                  </div>
+                  <div class="rate-stars" role="radiogroup" aria-labelledby="rate-expectation-label" data-stars="expectation"></div>
+                </div>
+                <div class="rate-row">
+                  <div class="rate-row-head">
+                    <div class="rate-label" id="rate-excitement-label">
+                      <strong>The excitement</strong>
+                      <span>How excited are you for launch?</span>
+                    </div>
+                    <span class="rate-value" data-rate-value="excitement">Not rated</span>
+                  </div>
+                  <div class="rate-stars" role="radiogroup" aria-labelledby="rate-excitement-label" data-stars="excitement"></div>
+                </div>
+
+                <p class="field-error" id="rating-error" role="alert" hidden></p>
+                <button class="btn btn-primary btn-full" id="rating-submit" type="submit">
+                  <span class="btn-label">Save my ratings</span>
+                  <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+                <p class="rate-foot" id="rate-foot">Pick your scores now — you'll confirm your email once when you save.</p>
+              </form>
+            </div>
+          </div>
+          <noscript>
+            <p class="community-footnote">Enable JavaScript to rate the preview and see live community scores.</p>
+          </noscript>
+        </div>
+      </section>
+
+      <section class="section pricing" id="pricing" aria-labelledby="pricing-title">
+        <div class="container">
+          <div class="pricing-head reveal">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Pricing preview</p>
+              <h2 class="section-title" id="pricing-title">Simple plans for <em>every kind of home.</em></h2>
+              <p class="section-intro">
+                Famiara starts free and stays affordable. These are the plans we're shaping for launch — founding families who join the waitlist lock in early pricing.
+              </p>
+            </div>
+            <div class="billing-toggle" role="group" aria-label="Billing period">
+              <button class="billing-option is-active" type="button" data-billing="monthly" aria-pressed="true">Monthly</button>
+              <button class="billing-option" type="button" data-billing="yearly" aria-pressed="false">Yearly <span class="billing-save">save 20%</span></button>
+            </div>
+          </div>
+
+          <div class="pricing-grid">
+            <article class="price-card reveal">
+              <header class="price-head">
+                <h3 class="price-name">Free</h3>
+                <p class="price-tagline">The essentials, always free.</p>
+              </header>
+              <div class="price-figure">
+                <span class="price-amount">$0</span>
+                <span class="price-period">forever</span>
+              </div>
+              <p class="price-note">No card, no trial — yours for good.</p>
+              <ul class="price-list">
+                <li><span class="price-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>Shared family calendar</li>
+                <li><span class="price-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>Morning &amp; bedtime routines</li>
+                <li><span class="price-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>Gentle reminders</li>
+                <li><span class="price-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>Up to 4 family members</li>
+              </ul>
+              <button class="btn btn-outline btn-full" type="button" data-open-waitlist>Join the waitlist</button>
+            </article>
+
+            <article class="price-card is-featured reveal">
+              <span class="price-flag">Most loved</span>
+              <header class="price-head">
+                <h3 class="price-name">Plus</h3>
+                <p class="price-tagline">For busy homes that run on teamwork.</p>
+              </header>
+              <div class="price-figure">
+                <span class="price-amount" data-monthly="$4.99" data-yearly="$3.99">$4.99</span>
+                <span class="price-period" data-monthly="/ month" data-yearly="/ mo, billed yearly">/ month</span>
+              </div>
+              <p class="price-note" data-monthly="Cancel anytime." data-yearly="$47.88 billed once a year.">Cancel anytime.</p>
+              <ul class="price-list">
+                <li><span class="price-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>Everything in Free</li>
+                <li><span class="price-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>Meal planning &amp; shared grocery lists</li>
+                <li><span class="price-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>Family notes &amp; message board</li>
+                <li><span class="price-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>Unlimited routines and reminders</li>
+                <li><span class="price-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>Up to 8 family members</li>
+              </ul>
+              <button class="btn btn-primary btn-full" type="button" data-open-waitlist>
+                Join the waitlist
+                <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </article>
+
+            <article class="price-card reveal">
+              <header class="price-head">
+                <h3 class="price-name">Family</h3>
+                <p class="price-tagline">For bigger circles and blended homes.</p>
+              </header>
+              <div class="price-figure">
+                <span class="price-amount" data-monthly="$9.99" data-yearly="$7.99">$9.99</span>
+                <span class="price-period" data-monthly="/ month" data-yearly="/ mo, billed yearly">/ month</span>
+              </div>
+              <p class="price-note" data-monthly="Cancel anytime." data-yearly="$95.88 billed once a year.">Cancel anytime.</p>
+              <ul class="price-list">
+                <li><span class="price-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>Everything in Plus</li>
+                <li><span class="price-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>Unlimited family members</li>
+                <li><span class="price-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>Multiple households — grandparents, co-parents</li>
+                <li><span class="price-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>Early access to new features</li>
+                <li><span class="price-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>Priority support</li>
+              </ul>
+              <button class="btn btn-outline btn-full" type="button" data-open-waitlist>Join the waitlist</button>
+            </article>
+          </div>
+
+          <p class="pricing-footnote reveal">
+            Preview pricing — final plans are confirmed at launch, and founding families who join the waitlist lock in early-bird pricing. <button class="text-button" type="button" data-open-waitlist>Join the waitlist</button> to be first in line.
+          </p>
+          <noscript>
+            <p class="community-footnote">Enable JavaScript to switch between monthly and yearly pricing.</p>
+          </noscript>
+        </div>
+      </section>
+
       <section class="cta-section" aria-labelledby="cta-title">
         <div class="container">
           <div class="cta-panel reveal">
@@ -554,6 +771,8 @@
           <a href="#problem">The problem</a>
           <a href="#how">How it helps</a>
           <a href="#community">Community ideas</a>
+          <a href="#preview">Preview meter</a>
+          <a href="#pricing">Pricing</a>
           <button class="footer-link-button" type="button" data-open-waitlist>Join the waitlist</button>
         </nav>
         <div class="footer-contact">
