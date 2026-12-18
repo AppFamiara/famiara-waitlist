@@ -2490,6 +2490,33 @@ button {
   outline-offset: 2px;
 }
 
+.rate-stars-large {
+  gap: 6px;
+}
+
+.rate-stars-large label {
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+}
+
+.rate-stars-large label svg {
+  width: 38px;
+  height: 38px;
+}
+
+.rate-scale {
+  display: flex;
+  justify-content: space-between;
+  max-width: 294px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 #rating-error {
   margin-top: 0;
   margin-bottom: 14px;
@@ -4031,6 +4058,21 @@ html.modal-open {
   .rate-stars label svg {
     width: 25px;
     height: 25px;
+  }
+
+  .rate-stars-large label {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+  }
+
+  .rate-stars-large label svg {
+    width: 33px;
+    height: 33px;
+  }
+
+  .rate-scale {
+    max-width: 264px;
   }
 
   .billing-toggle {

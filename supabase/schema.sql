@@ -62,16 +62,46 @@ create table if not exists public.suggestion_votes (
 create index if not exists suggestion_votes_suggestion_idx
   on public.suggestion_votes (suggestion_id);
 
--- One preview rating set per confirmed member (scores from 1 to 5).
+-- One star rating (1 to 5) per confirmed member for the preview meter.
 create table if not exists public.preview_ratings (
   member_id bigint primary key references public.members(id) on delete cascade,
-  idea smallint not null check (idea between 1 and 5),
-  experience smallint not null check (experience between 1 and 5),
-  expectation smallint not null check (expectation between 1 and 5),
-  excitement smallint not null check (excitement between 1 and 5),
+  rating smallint not null check (rating between 1 and 5),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Upgrade an earlier four-score preview_ratings table in place (folds the four
+-- scores into one rounded star rating, then removes the old columns).
+do $$
+begin
+  if exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'preview_ratings'
+      and column_name = 'idea'
+  ) then
+    alter table public.preview_ratings add column if not exists rating smallint;
+    update public.preview_ratings
+       set rating = greatest(1, least(5, round((idea + experience + expectation + excitement) / 4.0)::int))
+     where rating is null;
+    alter table public.preview_ratings alter column rating set not null;
+    alter table public.preview_ratings drop column idea;
+    alter table public.preview_ratings drop column experience;
+    alter table public.preview_ratings drop column expectation;
+    alter table public.preview_ratings drop column excitement;
+  end if;
+
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'preview_ratings_rating_check'
+      and conrelid = 'public.preview_ratings'::regclass
+  ) then
+    alter table public.preview_ratings
+      add constraint preview_ratings_rating_check check (rating between 1 and 5);
+  end if;
+end $$;
 
 -- Ranked ideas: most votes first, oldest idea wins ties.
 create or replace view public.suggestion_ranking

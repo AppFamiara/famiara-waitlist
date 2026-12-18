@@ -76,7 +76,6 @@
     pricing: $('#pricing'),
   };
 
-  const RATING_DIMENSIONS = ['idea', 'experience', 'expectation', 'excitement'];
   const STAR_PATH =
     'M10 1.6l2.47 5.06 5.53.78-4.02 3.9.97 5.5L10 14.24l-4.95 2.6.97-5.5L2 7.44l5.53-.78L10 1.6Z';
 
@@ -99,26 +98,14 @@
   };
 
   function emptyRatingSummary() {
-    return {
-      count: 0,
-      averages: { idea: 0, experience: 0, expectation: 0, excitement: 0 },
-      overall: 0,
-    };
+    return { count: 0, average: 0 };
   }
 
   function normalizeSummary(summary) {
-    const fallback = emptyRatingSummary();
-    if (!summary || typeof summary !== 'object') return fallback;
-    const averages = summary.averages || {};
+    if (!summary || typeof summary !== 'object') return emptyRatingSummary();
     return {
       count: Number(summary.count) || 0,
-      averages: {
-        idea: Number(averages.idea) || 0,
-        experience: Number(averages.experience) || 0,
-        expectation: Number(averages.expectation) || 0,
-        excitement: Number(averages.excitement) || 0,
-      },
-      overall: Number(summary.overall) || 0,
+      average: Number(summary.average) || 0,
     };
   }
 
@@ -466,7 +453,7 @@
         mine: data.ratings?.mine ?? null,
       };
       state.loadFailed = false;
-      setRatingDraft(state.ratings.mine || {});
+      setRatingDraft(state.ratings.mine?.rating || 0);
       renderAll();
     } catch {
       if (state.suggestions.length === 0) {
@@ -482,7 +469,7 @@
     state.suggestions = state.suggestions.map((suggestion) =>
       suggestion.hasVoted ? { ...suggestion, hasVoted: false } : suggestion
     );
-    setRatingDraft({});
+    setRatingDraft(0);
     applyUser();
     renderSuggestions();
     renderRatings();
@@ -855,101 +842,86 @@
       return true;
     }
 
-    if (action.type === 'rate' && action.ratings && typeof action.ratings === 'object') {
-      const values = {};
-      for (const dimension of RATING_DIMENSIONS) {
-        const value = Number(action.ratings[dimension]);
-        if (!Number.isInteger(value) || value < 1 || value > 5) return false;
-        values[dimension] = value;
-      }
-      setRatingDraft(values);
-      window.setTimeout(() => saveRatings(values, { fromPending: true }), 250);
+    if (action.type === 'rate') {
+      const value = Number(action.rating);
+      if (!Number.isInteger(value) || value < 1 || value > 5) return false;
+      setRatingDraft(value);
+      window.setTimeout(() => saveRatings(value, { fromPending: true }), 250);
       return true;
     }
 
     return false;
   }
 
-  /* ---------- Preview meter (ratings) ---------- */
+  /* ---------- Preview meter (single 5-star rating) ---------- */
 
   function buildRatingStars() {
-    RATING_DIMENSIONS.forEach((dimension) => {
-      const group = $(`[data-stars="${dimension}"]`);
-      if (!group) return;
+    const group = $('[data-stars="overall"]');
+    if (!group) return;
 
-      for (let value = 5; value >= 1; value -= 1) {
-        const input = document.createElement('input');
-        input.type = 'radio';
-        input.name = `rate-${dimension}`;
-        input.id = `rate-${dimension}-${value}`;
-        input.value = String(value);
-        input.dataset.dimension = dimension;
+    for (let value = 5; value >= 1; value -= 1) {
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'rate-overall';
+      input.id = `rate-overall-${value}`;
+      input.value = String(value);
 
-        const label = document.createElement('label');
-        label.htmlFor = input.id;
-        label.title = `${value} out of 5`;
-        label.setAttribute('aria-label', `${value} out of 5`);
+      const label = document.createElement('label');
+      label.htmlFor = input.id;
+      label.title = `${value} out of 5`;
+      label.setAttribute('aria-label', `${value} out of 5 stars`);
 
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('viewBox', '0 0 20 20');
-        svg.setAttribute('aria-hidden', 'true');
-        const star = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        star.setAttribute('d', STAR_PATH);
-        svg.append(star);
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 20 20');
+      svg.setAttribute('aria-hidden', 'true');
+      const star = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      star.setAttribute('d', STAR_PATH);
+      svg.append(star);
 
-        label.append(svg);
-        group.append(input, label);
-      }
-    });
+      label.append(svg);
+      group.append(input, label);
+    }
   }
 
   function readRatingDraft() {
-    const values = {};
-    RATING_DIMENSIONS.forEach((dimension) => {
-      const checked = $(`input[name="rate-${dimension}"]:checked`, els.ratingForm);
-      values[dimension] = checked ? Number(checked.value) : 0;
-    });
-    return values;
+    const checked = $('input[name="rate-overall"]:checked', els.ratingForm);
+    return checked ? Number(checked.value) : 0;
   }
 
-  function syncRatingBadge(dimension) {
-    const checked = $(`input[name="rate-${dimension}"]:checked`, els.ratingForm);
-    const badge = $(`[data-rate-value="${dimension}"]`, els.ratingForm);
+  function syncRatingBadge() {
+    const checked = $('input[name="rate-overall"]:checked', els.ratingForm);
+    const badge = $('[data-rate-value="overall"]', els.ratingForm);
     if (!badge) return;
     const value = checked ? Number(checked.value) : 0;
     badge.textContent = value ? `${value} / 5` : 'Not rated';
     badge.classList.toggle('is-set', value > 0);
   }
 
-  function setRatingDraft(values = {}) {
-    RATING_DIMENSIONS.forEach((dimension) => {
-      const value = Number(values[dimension]) || 0;
-      $$(`input[name="rate-${dimension}"]`, els.ratingForm).forEach((input) => {
-        input.checked = Number(input.value) === value && value > 0;
-      });
-      syncRatingBadge(dimension);
+  function setRatingDraft(value = 0) {
+    const target = Number(value) || 0;
+    $$('input[name="rate-overall"]', els.ratingForm).forEach((input) => {
+      input.checked = target > 0 && Number(input.value) === target;
     });
+    syncRatingBadge();
   }
 
   function renderRatings() {
     const { available, summary, mine } = state.ratings;
-    const { count, averages, overall } = summary;
+    const { count, average } = summary;
     const hasVotes = available && count > 0;
 
-    els.meterOverall.textContent = hasVotes ? overall.toFixed(1) : '—';
+    els.meterOverall.textContent = hasVotes ? average.toFixed(1) : '—';
     els.meterCount.textContent = `${count} ${count === 1 ? 'rating' : 'ratings'}`;
 
-    RATING_DIMENSIONS.forEach((dimension) => {
-      const score = $(`[data-score="${dimension}"]`, els.previewSection);
-      const fill = $(`[data-fill="${dimension}"]`, els.previewSection);
-      if (score) score.textContent = hasVotes ? averages[dimension].toFixed(1) : '—';
-      if (fill) fill.style.width = hasVotes ? `${((averages[dimension] / 5) * 100).toFixed(1)}%` : '0%';
-    });
+    const score = $('[data-score="overall"]', els.previewSection);
+    const fill = $('[data-fill="overall"]', els.previewSection);
+    if (score) score.textContent = hasVotes ? average.toFixed(1) : '—';
+    if (fill) fill.style.width = hasVotes ? `${((average / 5) * 100).toFixed(1)}%` : '0%';
 
     if (!available) {
       els.meterNote.textContent = 'The preview meter is switching on. Check back in a moment.';
     } else if (count === 0) {
-      els.meterNote.textContent = 'No ratings yet — be the first to score the preview.';
+      els.meterNote.textContent = 'No ratings yet — be the first to rate the preview.';
     } else {
       els.meterNote.textContent = 'Live average across the community, updated the moment someone saves.';
     }
@@ -961,33 +933,33 @@
       els.rateFoot.textContent =
         'Ratings open in a moment — the preview meter is still being switched on.';
     } else if (signedIn && mine) {
-      els.rateFoot.textContent = `Saved for ${state.user.email}. Change a score and save again to update the live meter.`;
+      els.rateFoot.textContent = `Saved for ${state.user.email}. Pick a different star rating and save again to update the live meter.`;
     } else if (signedIn) {
-      els.rateFoot.textContent = `Signed in as ${state.user.email}. Your scores join the community average.`;
+      els.rateFoot.textContent = `Signed in as ${state.user.email}. Your rating joins the community average.`;
     } else {
       els.rateFoot.textContent =
-        "Pick your scores now — you'll confirm your email once when you save.";
+        "Pick your rating now — you'll confirm your email once when you save.";
     }
   }
 
-  async function saveRatings(values, { fromPending = false } = {}) {
+  async function saveRatings(value, { fromPending = false } = {}) {
     if (state.ratingSaving) return;
     state.ratingSaving = true;
     setSubmitLoading(els.ratingSubmit, true, 'Saving…');
 
     try {
-      const data = await api('/api/ratings', { method: 'POST', body: values });
+      const data = await api('/api/ratings', { method: 'POST', body: { rating: value } });
       state.ratings = {
         available: true,
         summary: normalizeSummary(data.summary),
-        mine: data.rating ?? values,
+        mine: data.rating ?? { rating: value },
       };
-      setRatingDraft(state.ratings.mine);
+      setRatingDraft(state.ratings.mine?.rating || value);
       renderRatings();
       toast(
         fromPending
-          ? 'Email confirmed and your ratings are saved.'
-          : 'Your ratings are saved. Thank you for helping shape Famiara.'
+          ? 'Email confirmed and your rating is saved.'
+          : 'Your rating is saved. Thank you for helping shape Famiara.'
       );
       if (fromPending) {
         els.previewSection.scrollIntoView({
@@ -998,8 +970,8 @@
     } catch (error) {
       if (error.status === 401) {
         clearUserState();
-        setRatingDraft(values);
-        savePendingAction({ type: 'rate', ratings: values });
+        setRatingDraft(value);
+        savePendingAction({ type: 'rate', rating: value });
         openWaitlistDialog({ intent: 'auth' });
       } else if (fromPending) {
         toast(error.message, { tone: 'error' });
@@ -1019,29 +991,27 @@
       const input = event.target;
       if (!(input instanceof HTMLInputElement) || input.type !== 'radio') return;
       hideError(els.ratingError);
-      syncRatingBadge(input.dataset.dimension);
+      syncRatingBadge();
     });
 
     els.ratingForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       hideError(els.ratingError);
 
-      const values = readRatingDraft();
-      const missing = RATING_DIMENSIONS.filter((dimension) => !values[dimension]);
-      if (missing.length > 0) {
-        showError(els.ratingError, 'Pick a score from 1 to 5 for each of the four areas.');
-        const firstInput = $(`input[name="rate-${missing[0]}"]`, els.ratingForm);
-        firstInput?.focus();
+      const value = readRatingDraft();
+      if (!value) {
+        showError(els.ratingError, 'Pick a star rating from 1 to 5.');
+        $('input[name="rate-overall"]', els.ratingForm)?.focus();
         return;
       }
 
       if (!state.user) {
-        savePendingAction({ type: 'rate', ratings: values });
+        savePendingAction({ type: 'rate', rating: value });
         openWaitlistDialog({ intent: 'auth' });
         return;
       }
 
-      await saveRatings(values);
+      await saveRatings(value);
     });
   }
 

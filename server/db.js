@@ -79,10 +79,7 @@ const SCHEMA = `
 
   CREATE TABLE IF NOT EXISTS preview_ratings (
     member_id INTEGER PRIMARY KEY REFERENCES members(id) ON DELETE CASCADE,
-    idea INTEGER NOT NULL CHECK (idea BETWEEN 1 AND 5),
-    experience INTEGER NOT NULL CHECK (experience BETWEEN 1 AND 5),
-    expectation INTEGER NOT NULL CHECK (expectation BETWEEN 1 AND 5),
-    excitement INTEGER NOT NULL CHECK (excitement BETWEEN 1 AND 5),
+    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );
@@ -196,15 +193,12 @@ export function createDatabase(filename, { seed = true } = {}) {
     ),
     unsubscribeTokenExists: db.prepare('SELECT 1 AS found FROM members WHERE unsubscribe_token = ?'),
     findRating: db.prepare('SELECT * FROM preview_ratings WHERE member_id = ?'),
-    allRatings: db.prepare('SELECT idea, experience, expectation, excitement FROM preview_ratings'),
+    allRatings: db.prepare('SELECT rating FROM preview_ratings'),
     upsertRating: db.prepare(
-      `INSERT INTO preview_ratings (member_id, idea, experience, expectation, excitement, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO preview_ratings (member_id, rating, created_at, updated_at)
+       VALUES (?, ?, ?, ?)
        ON CONFLICT(member_id) DO UPDATE SET
-         idea = excluded.idea,
-         experience = excluded.experience,
-         expectation = excluded.expectation,
-         excitement = excluded.excitement,
+         rating = excluded.rating,
          updated_at = excluded.updated_at`
     ),
   };
@@ -408,8 +402,8 @@ export function createDatabase(filename, { seed = true } = {}) {
 
     getMemberRating,
 
-    saveRating({ memberId, idea, experience, expectation, excitement, now }) {
-      stmts.upsertRating.run(memberId, idea, experience, expectation, excitement, now, now);
+    saveRating({ memberId, rating, now }) {
+      stmts.upsertRating.run(memberId, rating, now, now);
       return { rating: getMemberRating(memberId), summary: getRatingSummary() };
     },
   };

@@ -69,11 +69,12 @@ npm test
   featured cards.
 - **Voting or suggesting before joining:** the intended action is remembered
   for an hour, and finishes automatically after the email is confirmed.
-- **Preview meter (ratings):** confirmed members score four areas — idea,
-  experience, expectation and excitement — from 1 to 5. Each member has one
-  rating that they can update at any time; the section shows the live average
-  for each area plus an overall score. Rating while signed out remembers the
-  scores and saves them automatically after email confirmation.
+- **Preview meter (rating):** confirmed members give Famiara one overall star
+  rating from 1 to 5 (the idea, experience, expectation and excitement folded
+  into a single score). Each member has one rating that they can update at any
+  time; the section shows the live community average and the number of ratings.
+  Rating while signed out remembers the stars and saves them automatically
+  after email confirmation.
 - **Pricing preview:** a monthly/yearly toggle (20% off yearly) over three
   preview plans (Free, Plus, Family) stored directly in `public/index.html`.
   All plan buttons open the waitlist dialog.
@@ -93,7 +94,9 @@ member, editing an idea) also show up on the site immediately.
 Note: the preview ratings table (`preview_ratings`) was added after the first
 schema run. If ratings show "still being switched on" on the live site, paste
 the current `supabase/schema.sql` into the Supabase SQL Editor once more and
-click **Run** — it only creates what is missing.
+click **Run** — it only creates what is missing, and it upgrades an older
+four-score `preview_ratings` table into the single `rating` column by folding
+any existing scores into one star average.
 
 ## Sending real email
 

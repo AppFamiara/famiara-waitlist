@@ -515,7 +515,7 @@
               <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Preview meter</p>
               <h2 class="section-title" id="preview-title">How does Famiara make you <em>feel?</em></h2>
               <p class="section-intro">
-                Rate the idea, the experience, your expectation and your excitement. Every score feeds the live meter, so you can see how the community feels at a glance.
+                Give Famiara one simple star rating — the idea, the experience, your expectation and your excitement in a single score. Every rating feeds the live meter, so you can see how the community feels at a glance.
               </p>
             </div>
             <span class="live-pill preview-pill"><span class="live-dot" aria-hidden="true"></span>Live community scores</span>
@@ -536,92 +536,42 @@
               </div>
 
               <div class="meter-rows">
-                <div class="meter-row" data-dimension="idea">
+                <div class="meter-row">
                   <div class="meter-row-head">
-                    <span class="meter-label">The idea</span>
-                    <span class="meter-score" data-score="idea">—</span>
+                    <span class="meter-label">Community rating</span>
+                    <span class="meter-score" data-score="overall">—</span>
                   </div>
-                  <div class="meter-track" aria-hidden="true"><span class="meter-fill" data-fill="idea"></span></div>
-                </div>
-                <div class="meter-row" data-dimension="experience">
-                  <div class="meter-row-head">
-                    <span class="meter-label">The experience</span>
-                    <span class="meter-score" data-score="experience">—</span>
-                  </div>
-                  <div class="meter-track" aria-hidden="true"><span class="meter-fill" data-fill="experience"></span></div>
-                </div>
-                <div class="meter-row" data-dimension="expectation">
-                  <div class="meter-row-head">
-                    <span class="meter-label">The expectation</span>
-                    <span class="meter-score" data-score="expectation">—</span>
-                  </div>
-                  <div class="meter-track" aria-hidden="true"><span class="meter-fill" data-fill="expectation"></span></div>
-                </div>
-                <div class="meter-row" data-dimension="excitement">
-                  <div class="meter-row-head">
-                    <span class="meter-label">The excitement</span>
-                    <span class="meter-score" data-score="excitement">—</span>
-                  </div>
-                  <div class="meter-track" aria-hidden="true"><span class="meter-fill" data-fill="excitement"></span></div>
+                  <div class="meter-track" aria-hidden="true"><span class="meter-fill" data-fill="overall"></span></div>
                 </div>
               </div>
 
-              <p class="meter-note" id="meter-note">No ratings yet — be the first to score the preview.</p>
+              <p class="meter-note" id="meter-note">No ratings yet — be the first to rate the preview.</p>
             </div>
 
             <div class="rate-card reveal">
               <h3 class="rate-title">Rate the preview</h3>
-              <p class="rate-sub">Four quick scores, from 1 (not yet) to 5 (absolutely).</p>
+              <p class="rate-sub">One quick score, from 1 (not yet) to 5 (absolutely).</p>
               <form id="rating-form" novalidate>
                 <div class="rate-row">
                   <div class="rate-row-head">
-                    <div class="rate-label" id="rate-idea-label">
-                      <strong>The idea</strong>
-                      <span>Would this actually lighten family life?</span>
+                    <div class="rate-label" id="rate-overall-label">
+                      <strong>Your rating</strong>
+                      <span>The idea, the experience, the expectation and the excitement — all in one.</span>
                     </div>
-                    <span class="rate-value" data-rate-value="idea">Not rated</span>
+                    <span class="rate-value" data-rate-value="overall">Not rated</span>
                   </div>
-                  <div class="rate-stars" role="radiogroup" aria-labelledby="rate-idea-label" data-stars="idea"></div>
-                </div>
-                <div class="rate-row">
-                  <div class="rate-row-head">
-                    <div class="rate-label" id="rate-experience-label">
-                      <strong>The experience</strong>
-                      <span>How does this page feel so far?</span>
-                    </div>
-                    <span class="rate-value" data-rate-value="experience">Not rated</span>
-                  </div>
-                  <div class="rate-stars" role="radiogroup" aria-labelledby="rate-experience-label" data-stars="experience"></div>
-                </div>
-                <div class="rate-row">
-                  <div class="rate-row-head">
-                    <div class="rate-label" id="rate-expectation-label">
-                      <strong>The expectation</strong>
-                      <span>How much do you expect Famiara to help?</span>
-                    </div>
-                    <span class="rate-value" data-rate-value="expectation">Not rated</span>
-                  </div>
-                  <div class="rate-stars" role="radiogroup" aria-labelledby="rate-expectation-label" data-stars="expectation"></div>
-                </div>
-                <div class="rate-row">
-                  <div class="rate-row-head">
-                    <div class="rate-label" id="rate-excitement-label">
-                      <strong>The excitement</strong>
-                      <span>How excited are you for launch?</span>
-                    </div>
-                    <span class="rate-value" data-rate-value="excitement">Not rated</span>
-                  </div>
-                  <div class="rate-stars" role="radiogroup" aria-labelledby="rate-excitement-label" data-stars="excitement"></div>
+                  <div class="rate-stars rate-stars-large" role="radiogroup" aria-labelledby="rate-overall-label" data-stars="overall"></div>
+                  <div class="rate-scale" aria-hidden="true"><span>Not yet</span><span>Absolutely</span></div>
                 </div>
 
                 <p class="field-error" id="rating-error" role="alert" hidden></p>
                 <button class="btn btn-primary btn-full" id="rating-submit" type="submit">
-                  <span class="btn-label">Save my ratings</span>
+                  <span class="btn-label">Save my rating</span>
                   <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
                     <path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </button>
-                <p class="rate-foot" id="rate-foot">Pick your scores now — you'll confirm your email once when you save.</p>
+                <p class="rate-foot" id="rate-foot">Pick a rating now — you'll confirm your email once when you save.</p>
               </form>
             </div>
           </div>

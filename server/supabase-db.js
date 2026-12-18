@@ -114,9 +114,7 @@ export function createSupabaseRepository({ url, secretKey, client } = {}) {
   }
 
   async function getRatingSummary() {
-    const result = await supabase
-      .from('preview_ratings')
-      .select('idea,experience,expectation,excitement');
+    const result = await supabase.from('preview_ratings').select('rating');
     if (result.error) {
       if (isMissingPreviewRatings(result.error)) return null;
       throw dbError('load ratings', result.error);
@@ -128,7 +126,7 @@ export function createSupabaseRepository({ url, secretKey, client } = {}) {
     if (!(Number(memberId) > 0)) return null;
     const result = await supabase
       .from('preview_ratings')
-      .select('idea,experience,expectation,excitement,updated_at')
+      .select('rating,updated_at')
       .eq('member_id', memberId)
       .maybeSingle();
     if (result.error) {
@@ -138,21 +136,18 @@ export function createSupabaseRepository({ url, secretKey, client } = {}) {
     return formatRating(result.data);
   }
 
-  async function saveRating({ memberId, idea, experience, expectation, excitement, now }) {
+  async function saveRating({ memberId, rating, now }) {
     const result = await supabase
       .from('preview_ratings')
       .upsert(
         {
           member_id: memberId,
-          idea,
-          experience,
-          expectation,
-          excitement,
+          rating,
           updated_at: now,
         },
         { onConflict: 'member_id' }
       )
-      .select('idea,experience,expectation,excitement,updated_at')
+      .select('rating,updated_at')
       .single();
     if (result.error) {
       if (isMissingPreviewRatings(result.error)) {
