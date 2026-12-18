@@ -5,9 +5,11 @@ const port = Number(process.env.PORT) || 3000;
 const store = createDataStore({ env: process.env });
 const app = createApp({ db: store.db });
 const server = app.listen(port, () => {
-  const delivery = process.env.RESEND_API_KEY
-    ? 'Resend live delivery'
-    : 'preview mode (verification links appear in the dialog)';
+  const delivery = process.env.BREVO_API_KEY
+    ? 'Brevo live delivery'
+    : process.env.RESEND_API_KEY
+      ? 'Resend live delivery'
+      : 'preview mode (verification links appear in the dialog)';
   console.log(`Famiara waitlist is running at http://localhost:${port}`);
   console.log(`Data: ${store.label}`);
   console.log(`Email: ${delivery}`);

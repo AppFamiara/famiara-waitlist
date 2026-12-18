@@ -7,7 +7,7 @@ at the top.
 - **Frontend:** plain HTML, CSS and JavaScript in `public/` (no build step)
 - **Backend:** Node.js + Express 5 (`server/`)
 - **Database:** Supabase by default (`server/supabase-db.js`), with local SQLite (`server/db.js`) as a zero-setup fallback
-- **Email:** Resend HTTP API when `RESEND_API_KEY` is set
+- **Email:** Brevo HTTP API when `BREVO_API_KEY` is set, with Resend (`RESEND_API_KEY`) as a fallback
 
 ## Database (Supabase)
 
@@ -48,7 +48,7 @@ any waitlist data. To switch back to local SQLite at any time, set
 
 3. Open <http://localhost:3000>.
 
-With no `RESEND_API_KEY`, the site runs in **preview mode**: after you enter an
+With no email key set, the site runs in **preview mode**: after you enter an
 email, the dialog shows a "Preview mode" box with the confirmation link. Click
 it to confirm the email and you are signed in as that member.
 
@@ -75,22 +75,30 @@ npm test
 
 ## Sending real email
 
-1. Create a free account at <https://resend.com> and verify a sending domain.
-2. Copy `.env.example` to `.env` and fill in:
+Email is delivered through **Brevo** (free plan: 300 emails/day, no credit card,
+no custom domain required). Resend is still supported as a fallback when
+`BREVO_API_KEY` is empty.
+
+1. Create a free account at <https://www.brevo.com>.
+2. Add and verify a sender email under **Senders, Domains & Deductibility →
+   Senders** (for Famiara this is `appfamiara@gmail.com`).
+3. Create an API key under **SMTP & API → API Keys** and fill in `.env`:
 
    ```bash
    APP_URL=https://your-public-site.example
-   RESEND_API_KEY=re_xxxxxxxxx
-   EMAIL_FROM=Famiara <hello@your-verified-domain.com>
+   BREVO_API_KEY=xkeysib-xxxxxxxxx
    ```
 
-3. Restart the server. Verification emails are now delivered through Resend,
+   `EMAIL_FROM` defaults to `Famiara <appfamiara@gmail.com>` when Brevo is used.
+4. Restart the server. Verification emails are now delivered through Brevo,
    and the preview link box disappears.
-4. Set `NODE_ENV=production` on your host. Session cookies become `Secure`
+5. Set `NODE_ENV=production` on your host. Session cookies become `Secure`
    automatically, and preview links are disabled.
 
-Until a domain is verified in Resend, `Famiara <onboarding@resend.dev>` can
-only send test emails to your own Resend account address.
+Brevo's free plan sends from your verified Gmail address, so you don't need to
+own a domain. If you later buy one (e.g. `famiara.app`), verify it in Brevo or
+Resend and set `EMAIL_FROM` to an address on that domain for a more polished
+sender.
 
 ## Sending the launch email
 
@@ -127,8 +135,9 @@ who unsubscribed or never confirmed is skipped.
 | `SUPABASE_SECRET_KEY` | Supabase secret key (server-only) | empty |
 | `DB_BACKEND` | Force `supabase` or `sqlite` | auto: Supabase if both keys set |
 | `DB_FILE` | SQLite file location (SQLite only) | `data/famiara.db` |
-| `RESEND_API_KEY` | Enables real email delivery | empty (preview mode) |
-| `EMAIL_FROM` | Sender shown in emails | `Famiara <onboarding@resend.dev>` |
+| `BREVO_API_KEY` | Enables real email delivery through Brevo (preferred) | empty |
+| `RESEND_API_KEY` | Fallback email provider when Brevo is not set | empty (preview mode if neither set) |
+| `EMAIL_FROM` | Sender shown in emails | `Famiara <appfamiara@gmail.com>` (Brevo) / `Famiara <onboarding@resend.dev>` (Resend) |
 | `COOKIE_SECURE` | Force `Secure` session cookies | on in production |
 | `NODE_ENV` | Set to `production` when deployed | unset |
 

@@ -20,6 +20,7 @@ function sleep(ms) {
 async function main() {
   const store = createDataStore({ env: process.env, seed: false });
   const db = store.db;
+  const mailer = createMailer();
 
   try {
     const recipients = await db.getLaunchRecipients();
@@ -33,7 +34,7 @@ async function main() {
 
     if (!shouldSend) {
       console.log('\nDRY RUN — no emails were sent.');
-      console.log(`From: ${process.env.EMAIL_FROM || 'Famiara <onboarding@resend.dev>'}`);
+      console.log(`From: ${mailer.from}`);
       console.log(`Launch link: ${launchUrl}`);
       console.log(`Unsubscribe link base: ${appUrl || '(set APP_URL before sending)'}`);
       console.log('\nRecipients:');
@@ -46,16 +47,14 @@ async function main() {
       return 0;
     }
 
-    if (!process.env.RESEND_API_KEY) {
-      console.error('\nRESEND_API_KEY is missing. Add it to .env before sending.');
+    if (!mailer.enabled) {
+      console.error('\nNo email service key set. Add BREVO_API_KEY (or RESEND_API_KEY) to .env before sending.');
       return 1;
     }
     if (!appUrl) {
       console.error('\nAPP_URL is missing. Set it to your public site URL so unsubscribe links work.');
       return 1;
     }
-
-    const mailer = createMailer({ apiKey: process.env.RESEND_API_KEY });
     let sent = 0;
     let failed = 0;
 
