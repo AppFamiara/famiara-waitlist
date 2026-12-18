@@ -4,6 +4,7 @@
   document.documentElement.classList.add('js');
 
   const PENDING_KEY = 'famiara:pendingAction';
+  const COOKIE_NOTICE_KEY = 'famiara:cookieNotice';
   const PENDING_TTL_MS = 60 * 60 * 1000;
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const RESEND_SECONDS = 30;
@@ -32,6 +33,8 @@
     moreIdeas: $('#more-ideas'),
     year: $('#year'),
     toastRegion: $('#toast-region'),
+    cookieBanner: $('#cookie-banner'),
+    cookieAccept: $('#cookie-accept'),
     topTemplate: $('#top-card-template'),
     moreTemplate: $('#more-card-template'),
 
@@ -1039,6 +1042,30 @@
     });
   }
 
+  /* ---------- Cookie notice ---------- */
+
+  function setupCookieNotice() {
+    if (!els.cookieBanner || !els.cookieAccept) return;
+
+    let dismissed = null;
+    try {
+      dismissed = window.localStorage.getItem(COOKIE_NOTICE_KEY);
+    } catch {
+      dismissed = null;
+    }
+    if (dismissed) return;
+
+    els.cookieBanner.hidden = false;
+    els.cookieAccept.addEventListener('click', () => {
+      els.cookieBanner.hidden = true;
+      try {
+        window.localStorage.setItem(COOKIE_NOTICE_KEY, '1');
+      } catch {
+        /* storage unavailable: notice simply reappears next visit */
+      }
+    });
+  }
+
   /* ---------- Sign out ---------- */
 
   function setupSignOut() {
@@ -1144,6 +1171,7 @@
     setupSuggestionsFlow();
     setupRatingsFlow();
     setupPricingToggle();
+    setupCookieNotice();
     setupSignOut();
     setupJoinTriggers();
     initReveal();

@@ -95,6 +95,18 @@ async function joinAndConfirm(email) {
   };
 }
 
+test('serves the privacy and cookies page', async () => {
+  const page = await fetch(`${baseUrl}/privacy`);
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get('content-type'), /text\/html/);
+  assert.match(page.headers.get('content-security-policy'), /default-src 'self'/);
+  const html = await page.text();
+  assert.match(html, /Privacy/);
+  assert.match(html, /famiara_session/);
+  assert.match(html, /famiara:pendingAction/);
+  assert.match(html, /appfamiara@gmail\.com/);
+});
+
 test('serves the landing page with security headers and seeded starter ideas', async () => {
   const page = await fetch(`${baseUrl}/`);
   assert.equal(page.status, 200);
@@ -106,6 +118,8 @@ test('serves the landing page with security headers and seeded starter ideas', a
   const html = await page.text();
   assert.match(html, /Family life shouldn't feel like a/);
   assert.match(html, /appfamiara@gmail\.com/);
+  assert.match(html, /id="cookie-banner"/);
+  assert.match(html, /href="\/privacy"/);
 
   const { response, data } = await request('/api/bootstrap');
   assert.equal(response.status, 200);

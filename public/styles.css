@@ -4090,6 +4090,227 @@ html.modal-open {
   }
 }
 
+/* ---------- Cookie notice ---------- */
+
+.cookie-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: min(100% - 32px, 720px);
+  padding: 14px 16px 14px 22px;
+  transform: translateX(-50%);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  box-shadow: 0 22px 44px -18px rgba(36, 39, 31, 0.45);
+}
+
+.cookie-banner p {
+  flex: 1;
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.cookie-banner a {
+  color: var(--terracotta-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cookie-banner a:hover {
+  color: var(--terracotta);
+}
+
+.cookie-banner .btn {
+  flex: none;
+}
+
+/* ---------- Legal pages ---------- */
+
+.legal-main {
+  padding: clamp(44px, 7vw, 84px) 0 clamp(56px, 8vw, 96px);
+}
+
+.legal-container {
+  max-width: 860px;
+}
+
+.legal-main h1 {
+  margin: 14px 0 18px;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5.4vw, 3.6rem);
+  font-weight: 550;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.legal-main h1 em {
+  color: var(--terracotta);
+  font-style: italic;
+}
+
+.legal-lead {
+  max-width: 640px;
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.legal-meta {
+  display: inline-flex;
+  align-items: center;
+  margin: 12px 0 34px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(169, 184, 154, 0.28);
+  color: var(--olive);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.legal-card {
+  padding: clamp(26px, 4vw, 48px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow: 0 26px 50px -40px rgba(46, 58, 43, 0.45);
+}
+
+.legal-card section + section {
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.legal-card h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 1.42rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.legal-card p {
+  margin: 0 0 12px;
+  font-size: 0.94rem;
+  line-height: 1.75;
+}
+
+.legal-card p:last-child {
+  margin-bottom: 0;
+}
+
+.legal-card ul {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding-left: 20px;
+  font-size: 0.94rem;
+  line-height: 1.7;
+}
+
+.legal-card li::marker {
+  color: var(--terracotta);
+}
+
+.legal-card strong {
+  font-weight: 800;
+}
+
+.legal-card a {
+  color: var(--terracotta-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal-card a:hover {
+  color: var(--terracotta);
+}
+
+.legal-card code {
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: var(--cream-deep);
+  color: var(--olive);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82em;
+  white-space: nowrap;
+}
+
+.legal-table-wrap {
+  margin: 8px 0 16px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.legal-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.legal-table th {
+  padding: 12px 14px;
+  background: var(--cream);
+  color: var(--olive);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.legal-table td {
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.legal-note {
+  margin: 14px 0 0;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(240, 197, 166, 0.28);
+  font-size: 0.86rem;
+}
+
+@media (max-width: 620px) {
+  .cookie-banner {
+    bottom: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 18px;
+  }
+
+  .cookie-banner .btn {
+    width: 100%;
+  }
+
+  .legal-card {
+    padding: 24px 20px;
+    border-radius: 22px;
+  }
+
+  .legal-card h2 {
+    font-size: 1.25rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
