@@ -101,7 +101,12 @@ export function createApp(options = {}) {
       seed: options.seed ?? true,
     }).db;
   const mailer = options.mailer ?? createMailer({ logger });
-  const appUrl = (options.appUrl ?? process.env.APP_URL ?? '').replace(/\/+$/, '');
+  const appUrl = (
+    options.appUrl ??
+    process.env.APP_URL ??
+    process.env.RENDER_EXTERNAL_URL ??
+    ''
+  ).replace(/\/+$/, '');
   const contactEmail = options.contactEmail ?? CONTACT_EMAIL;
   const exposeDevLinks = options.exposeDevLinks ?? process.env.NODE_ENV !== 'production';
   const secureCookies =
