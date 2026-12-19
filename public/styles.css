@@ -2547,7 +2547,7 @@ button {
 
 .pricing-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   gap: 32px;
   align-items: end;
   margin-bottom: clamp(40px, 5vw, 58px);
@@ -2555,67 +2555,6 @@ button {
 
 .pricing-head .section-intro {
   max-width: 40em;
-}
-
-.billing-toggle {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px;
-  margin-bottom: 6px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--paper);
-  box-shadow: 0 10px 24px -20px rgba(46, 58, 43, 0.4);
-}
-
-.billing-option {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.billing-option:hover {
-  color: var(--ink);
-}
-
-.billing-option.is-active {
-  background: var(--olive);
-  color: #fffaf0;
-  box-shadow: 0 8px 18px -12px rgba(46, 58, 43, 0.7);
-}
-
-.billing-option:focus-visible {
-  outline: 2px solid var(--terracotta);
-  outline-offset: 2px;
-}
-
-.billing-save {
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(227, 172, 82, 0.35);
-  color: var(--terracotta-deep);
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.billing-option.is-active .billing-save {
-  background: rgba(227, 172, 82, 0.9);
-  color: var(--olive-deep);
 }
 
 .pricing-grid {
@@ -4014,10 +3953,6 @@ html.modal-open {
     margin-bottom: 0;
   }
 
-  .billing-toggle {
-    justify-self: start;
-  }
-
   .preview-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -4073,16 +4008,6 @@ html.modal-open {
 
   .rate-scale {
     max-width: 264px;
-  }
-
-  .billing-toggle {
-    width: 100%;
-  }
-
-  .billing-option {
-    flex: 1 1 0;
-    justify-content: center;
-    padding: 10px 12px;
   }
 
   .price-flag {

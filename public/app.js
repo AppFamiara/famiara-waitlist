@@ -76,7 +76,6 @@
     ratingError: $('#rating-error'),
     ratingSubmit: $('#rating-submit'),
     rateFoot: $('#rate-foot'),
-    pricing: $('#pricing'),
   };
 
   const STAR_PATH =
@@ -117,7 +116,6 @@
     stats: { confirmedCount: 0, suggestionCount: 0, voteCount: 0 },
     suggestions: [],
     ratings: { available: true, summary: emptyRatingSummary(), mine: null },
-    billing: 'monthly',
     loadFailed: false,
     waitlistIntent: 'join',
     lastWaitlistEmail: '',
@@ -1018,30 +1016,6 @@
     });
   }
 
-  /* ---------- Pricing preview ---------- */
-
-  function setupPricingToggle() {
-    const options = $$('.billing-option', els.pricing);
-    const priced = $$('[data-monthly][data-yearly]', els.pricing);
-
-    options.forEach((option) => {
-      option.addEventListener('click', () => {
-        const billing = option.dataset.billing === 'yearly' ? 'yearly' : 'monthly';
-        state.billing = billing;
-
-        options.forEach((other) => {
-          const active = other === option;
-          other.classList.toggle('is-active', active);
-          other.setAttribute('aria-pressed', String(active));
-        });
-
-        priced.forEach((element) => {
-          element.textContent = element.dataset[billing];
-        });
-      });
-    });
-  }
-
   /* ---------- Cookie notice ---------- */
 
   function setupCookieNotice() {
@@ -1170,7 +1144,6 @@
     setupWaitlistFlow();
     setupSuggestionsFlow();
     setupRatingsFlow();
-    setupPricingToggle();
     setupCookieNotice();
     setupSignOut();
     setupJoinTriggers();

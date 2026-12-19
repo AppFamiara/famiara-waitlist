@@ -75,9 +75,9 @@ npm test
   time; the section shows the live community average and the number of ratings.
   Rating while signed out remembers the stars and saves them automatically
   after email confirmation.
-- **Pricing preview:** a monthly/yearly toggle (20% off yearly) over three
-  preview plans (Free, Plus, Family) stored directly in `public/index.html`.
-  All plan buttons open the waitlist dialog.
+- **Pricing preview:** three preview plans — Free (€0), Plus (€4.99/month) and
+  Premium (€6.99/month, marked "Best value") — stored directly in
+  `public/index.html`. All plan buttons open the waitlist dialog.
 - **Launch email:** only confirmed members who have not unsubscribed, and who
   have not already received it, are included. Every launch email has a one-click
   unsubscribe link that works without signing in.
